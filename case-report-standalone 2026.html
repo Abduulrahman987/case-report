@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تقرير حالة</title>
+<style>
+:root{--bg:#f3f6f4;--card:#fff;--ink:#14231d;--mut:#5b6b64;--line:#d3ddd8;--acc:#0f6b4f;--accI:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1714;--card:#17231f;--ink:#e6efeb;--mut:#9bb0a7;--line:#2b3b35;--acc:#3fbf93;--accI:#04251b}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",Tahoma,system-ui,sans-serif;padding:12px}
+h1{font-size:20px;margin:4px 0 12px}
+fieldset{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:0 0 12px;padding:10px 12px 12px}
+legend{font-weight:700;color:var(--acc);padding:0 6px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.f{grid-column:1/-1}
+label{display:block;font-size:13px;color:var(--mut);margin-bottom:2px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips label{display:flex;align-items:center;gap:6px;margin:0;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:6px 12px}
+.chips input{width:auto;margin:0}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:12px;width:100%;cursor:pointer;background:var(--acc);color:var(--accI);margin-bottom:8px}
+button.s{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.now{width:auto;padding:2px 10px;font-size:13px;margin:0;background:var(--bg);color:var(--acc);border:1px solid var(--line)}
+.note{font-size:13px;color:var(--mut);margin:6px 2px 16px}
+#im{width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff;margin-bottom:6px}
+</style><script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script></head><body>
+<h1>تقرير حالة — العيادة</h1>
+<fieldset><legend>الوقت</legend><div class="g">
+<div class="f"><label>التاريخ</label><input type="date" id="date"></div>
+<div><label>وقت البلاغ <button type="button" class="now" data-now="tCall">الآن</button></label><input type="time" id="tCall"></div>
+<div><label>وقت الوصول للحالة <button type="button" class="now" data-now="tArr">الآن</button></label><input type="time" id="tArr"></div>
+<div><label>وقت الوصول للعيادة <button type="button" class="now" data-now="tClinic">الآن</button></label><input type="time" id="tClinic"></div>
+<div><label>وقت التحويل <button type="button" class="now" data-now="tRef">الآن</button></label><input type="time" id="tRef"></div>
+<div class="f"><label>جهة البلاغ</label><input id="src" value="العمليات"></div>
+<div class="f"><label>موقع البلاغ</label><input id="loc" value="العيادة"></div>
+</div></fieldset>
+<fieldset><legend>الجواز</legend><div class="g">
+<div class="f"><label>صورة الجواز (تُقرأ البيانات تلقائيًا)</label><input id="ph" type="file" accept="image/*"><div class="note" id="st"></div><details id="dbg" hidden><summary class="note">نص القراءة الخام (للتشخيص)</summary><pre id="dbgp" dir="ltr" style="white-space:pre-wrap;font-size:11px"></pre></details></div>
+<div class="f"><label>الاسم</label><input id="pname"></div>
+<div><label>رقم الجواز</label><input id="pno" dir="ltr"></div>
+<div><label>الجنسية</label><input id="pnat"></div>
+<div><label>تاريخ الميلاد</label><input id="pdob" dir="ltr"></div>
+<div><label>تاريخ الانتهاء</label><input id="pexp" dir="ltr"></div>
+<div class="f"><label>الجنس</label><select id="psex"><option value="">—</option><option>ذكر</option><option>أنثى</option></select></div>
+</div></fieldset>
+<fieldset><legend>الحالة</legend><div class="g">
+<div class="f"><label>حالة البلاغ</label><div class="chips"><label><input type="radio" name="urg" value="طارئة">طارئة</label><label><input type="radio" name="urg" value="غير طارئة">غير طارئة</label><label><input type="radio" name="urg" value="لا توجد حالة">لا توجد حالة</label></div></div>
+<div class="f"><label>الإجراء بموقع البلاغ</label><div class="chips"><label><input type="radio" name="act" value="CPR">CPR</label><label><input type="radio" name="act" value="نقل للعيادة">نقل للعيادة</label><label><input type="radio" name="act" value="رفض التدخل الطبي">رفض التدخل</label><label><input type="radio" name="act" value="متوفى">متوفى</label></div></div>
+<div><label>الحرارة °C</label><input id="temp" inputmode="decimal" value="36.8"></div>
+<div><label>النبض</label><input id="pulse" inputmode="numeric" value="80"></div>
+<div><label>ضغط الدم</label><input id="bp" value="120/80"></div>
+<div><label>الأكسجين %</label><input id="spo2" inputmode="numeric" value="98"></div>
+<div><label>سكر الدم</label><input id="glu" inputmode="numeric" value="100"></div>
+<div><label>تمت المعالجة وتحسن</label><select id="imp"><option value="">—</option><option>نعم</option><option>لا</option></select></div>
+<div class="f"><label>تم التحويل لمستشفى</label><input id="hosp"></div>
+<div class="f"><label>توفي بالعيادة</label><select id="died"><option value="">لا</option><option>نعم</option></select></div>
+<div class="f"><label>الأعراض (اكتب هنا فقط)</label><input id="sym" placeholder="مثال: ألم في الظهر"></div>
+<div class="f"><label>الوصف (يُكتب تلقائيًا ويمكن تعديله)</label><textarea id="desc" rows="5"></textarea></div>
+<div><label>الطبيب المسؤول</label><input id="dr"></div>
+<div><label>الممرض</label><input id="nr"></div>
+</div></fieldset>
+<button type="button" id="mk">إنشاء التقرير</button>
+<img id="im" alt="تقرير حالة" hidden>
+<p id="hint" hidden class="note" style="color:var(--ink)">اضغط مطولًا على الصورة ثم «مشاركة» أو «حفظ في الصور» وأرسلها في قروب واتساب.</p>
+<div id="acts" hidden><button type="button" id="wa">إرسال عبر واتساب</button><button type="button" id="cl" class="s">مسح النموذج</button></div>
+<p class="note">لا يُحفظ شيء في الصفحة. قراءة الجواز تتم داخل جهازك (تحتاج إنترنت لتحميل محرك القراءة أول مرة).</p>
+<script>
+const $=id=>document.getElementById(id),v=id=>($(id).value||"").trim();
+const rv=n=>{const e=document.querySelector('input[name="'+n+'"]:checked');return e?e.value:""};
+const hm=()=>{const d=new Date();return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
+const today=()=>new Date().toISOString().slice(0,10);$("date").value=today();
+document.querySelectorAll("[data-now]").forEach(b=>b.onclick=()=>{$(b.dataset.now).value=hm()});
+let sample=null,photo=null,outBlob=null;
+(async()=>{try{sample=await claude.use("sample")}catch(e){}})();
+const load=f=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(f)});
+async function small(f){const i=await load(f),s=Math.min(1,1600/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*s|0;c.height=i.height*s|0;c.getContext("2d").drawImage(i,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,"image/jpeg",.9))}
+const NAT={IDN:"إندونيسيا",PAK:"باكستان",IND:"الهند",BGD:"بنغلاديش",EGY:"مصر",YEM:"اليمن",SDN:"السودان",NGA:"نيجيريا",TUR:"تركيا",JOR:"الأردن",SYR:"سوريا",MAR:"المغرب",DZA:"الجزائر",TUN:"تونس",IRQ:"العراق",IRN:"إيران",AFG:"أفغانستان",PHL:"الفلبين",LKA:"سريلانكا",NPL:"نيبال",ETH:"إثيوبيا",SOM:"الصومال",MMR:"ميانمار",MYS:"ماليزيا",CAN:"كندا",USA:"الولايات المتحدة",GBR:"بريطانيا",FRA:"فرنسا",DEU:"ألمانيا",RUS:"روسيا",LBN:"لبنان",PSE:"فلسطين",KEN:"كينيا",TZA:"تنزانيا",UZB:"أوزبكستان",AZE:"أذربيجان",SAU:"السعودية"};
+const fixD=t=>t.replace(/O/g,"0").replace(/[IL]/g,"1").replace(/S/g,"5").replace(/B/g,"8").replace(/Z/g,"2");
+function ymd(t,exp){t=fixD(t);if(!/^\d{6}$/.test(t))return"";let y=+t.slice(0,2);y=exp?2000+y:(y>(new Date().getFullYear()%100)?1900+y:2000+y);return y+"-"+t.slice(2,4)+"-"+t.slice(4,6)}
+function parseMrz(txt){
+ const L=txt.split("\n").map(r=>r.replace(/[^A-Za-z0-9<«‹]/g,"").toUpperCase().replace(/[«‹]/g,"<").replace(/[KCSE]{3,}/g,m=>"<".repeat(m.length))).filter(r=>r.length>=25);
+ const RX=/([0-9OIBSZL]{6})[0-9OIBSZL<]([MF<])([0-9OIBSZL]{6})[0-9OIBSZL<]/;
+ for(let i=0;i<L.length-1;i++){
+  const l1=L[i],l2=L[i+1],m=l2.match(RX);
+  if(!m||!(l1[0]==="P"||l1.includes("<<")))continue;
+  const pr=l1.slice(5).split(/<<+/),sur=pr[0].replace(/</g," ").trim(),giv=(pr[1]||"").replace(/</g," ").trim(),nc=l2.slice(Math.max(0,m.index-3),m.index).replace(/0/g,"O");
+  return{name:(giv+" "+sur).trim(),no:l2.slice(0,Math.max(0,m.index-4)).replace(/</g,""),nat:NAT[nc]||nc,dob:ymd(m[1],false),exp:ymd(m[3],true),sex:m[2]==="M"?"ذكر":m[2]==="F"?"أنثى":""}}
+ return null}
+function prep(c){const x=c.getContext("2d"),d=x.getImageData(0,0,c.width,c.height),p=d.data;let mn=255,mx=0;
+ for(let k=0;k<p.length;k+=4){const g=.299*p[k]+.587*p[k+1]+.114*p[k+2];p[k]=g;if(g<mn)mn=g;if(g>mx)mx=g}
+ const sc=255/Math.max(1,mx-mn);for(let k=0;k<p.length;k+=4){const g=Math.max(0,Math.min(255,(p[k]-mn)*sc));p[k]=p[k+1]=p[k+2]=g}
+ x.putImageData(d,0,0);return c}
+$("ph").onchange=async e=>{photo=e.target.files[0]||null;if(!photo)return;$("dbg").hidden=true;
+ if(!window.Tesseract){$("st").textContent="تعذّر تحميل محرك القراءة (يلزم إنترنت). عبّئ البيانات يدويًا.";return}
+ try{const i=await load(photo),w=await Tesseract.createWorker("eng");
+  await w.setParameters({tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<",tessedit_pageseg_mode:"6"});
+  let d=null;const raw=[];
+  for(const a of[.6,.45,.3,0]){
+   $("st").textContent="جاري قراءة الجواز… ("+(raw.length+1)+"/4) قد تستغرق دقيقة أو أكثر";
+   const sy=i.height*a|0,sh=i.height-sy,s=Math.min(3,3000/i.width),c=document.createElement("canvas");
+   c.width=i.width*s|0;c.height=sh*s|0;c.getContext("2d").drawImage(i,0,sy,i.width,sh,0,0,c.width,c.height);prep(c);
+   const t=(await w.recognize(c)).data.text;raw.push(t);d=parseMrz(t);if(d)break}
+  await w.terminate();
+  if(!d){$("dbgp").textContent=raw.join("\n-----\n");$("dbg").hidden=false;$("st").textContent="لم أجد سطري MRZ. صوّر صفحة بيانات الجواز كاملة ومستقيمة وبإضاءة جيدة وبدون انعكاس، أو عبّئ يدويًا.";return}
+  for(const k of["name","no","nat","dob","exp"])if(d[k])$("p"+k).value=d[k];
+  if(d.sex)$("psex").value=d.sex;$("st").textContent="تمت القراءة. راجع كل بيانات الجواز بدقة قبل الإرسال."}
+ catch(err){$("st").textContent="تعذّرت القراءة، عبّئ البيانات يدويًا."}};
+const T=s=>"تم مباشرة حالة البلاغ ووجدنا الحالة تعاني من "+(s||"........")+"، وتم عمل الإجراءات الطبية اللازمة وغادرت والحالة مستقرة.";
+function fillDesc(){$("desc").value=T(v("sym"))}
+$("sym").oninput=fillDesc;fillDesc();
+const F="Tahoma,Arial,sans-serif",W=1240,M=40,IW=W-2*M,S=2;
+function mk(){return document.createElement("canvas")}
+$("mk").onclick=async()=>{
+ const pw=IW-20;let im=null,ph=0;
+ if(photo){im=await load(photo);ph=Math.min(1400,Math.round(im.height/im.width*pw))}
+ const Hh=1550+(im?ph+90:0),cv=mk();cv.width=W*S;cv.height=Hh*S;const x=cv.getContext("2d");x.scale(S,S);
+ x.direction="rtl";x.textAlign="right";x.fillStyle="#fff";x.fillRect(0,0,W,Hh);
+ function wrap(t,rx,y,mw,lh){if(!lh){x.fillText(t,rx,y,mw);return}let l="";for(const w of t.split(/\s+/)){const n=l?l+" "+w:w;if(x.measureText(n).width>mw&&l){x.fillText(l,rx,y);y+=lh;l=w}else l=n}x.fillText(l,rx,y)}
+ function cell(r,y,w,h,lab,val){x.strokeStyle="#222";x.lineWidth=2;x.strokeRect(r-w,y,w,h);x.fillStyle="#555";x.font="20px "+F;x.fillText(lab,r-10,y+26);x.fillStyle="#0a1f8f";x.font="bold 28px "+F;wrap(val||"",r-10,y+h-14,w-20,0)}
+ function row(y,h,cs,tw){tw=tw||IW;let r=W-M;const t=cs.reduce((a,c)=>a+c[2],0);for(const c of cs){const w=tw*c[2]/t;cell(r,y,w,h,c[0],c[1]);r-=w}}
+ function box(rx,y,w,h,ttl,opts,sel){x.strokeStyle="#222";x.lineWidth=2;x.strokeRect(rx-w,y,w,h);x.fillStyle="#e3ece6";x.fillRect(rx-w,y,w,36);x.strokeRect(rx-w,y,w,36);x.fillStyle="#000";x.font="bold 22px "+F;x.textAlign="center";x.fillText(ttl,rx-w/2,y+26);x.textAlign="right";
+  const sw=w/opts.length;opts.forEach((o,i)=>{const sr=rx-sw*i,bx=sr-14-22,by=y+36+(h-36-22)/2;x.strokeStyle="#222";x.lineWidth=2;x.strokeRect(bx,by,22,22);
+   if(o[0]===sel){x.strokeStyle="#0a1f8f";x.lineWidth=4;x.beginPath();x.moveTo(bx+4,by+12);x.lineTo(bx+10,by+18);x.lineTo(bx+20,by+2);x.stroke();x.lineWidth=2}
+   x.fillStyle="#000";x.font="20px "+F;x.fillText(o[1],bx-8,by+18,sw-22-14-8-4)})}
+ function title(y,t){x.fillStyle="#e3ece6";x.fillRect(M,y,IW,40);x.strokeStyle="#222";x.lineWidth=2;x.strokeRect(M,y,IW,40);x.fillStyle="#000";x.font="bold 26px "+F;x.textAlign="center";x.fillText(t,W/2,y+30);x.textAlign="right"}
+ x.strokeStyle="#222";x.lineWidth=2;x.beginPath();x.moveTo(800,40);x.lineTo(800,125);x.moveTo(330,40);x.lineTo(330,125);x.stroke();
+ x.fillStyle="#000";x.font="bold 32px "+F;x.fillText("تجمع المدينة المنورة الصحي",W-M,72);x.font="22px "+F;x.fillText("Madinah Health Cluster",W-M,108);
+ x.font="bold 28px "+F;x.fillText("مركز المراقبة الصحية",780,72);x.font="22px "+F;x.fillText("بمطار الأمير محمد بن عبدالعزيز الدولي",780,108);
+ x.textAlign="left";x.font="bold 44px "+F;x.fillText("تقرير حالة",M,92);x.textAlign="right";
+ const days=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"],d=v("date");let hj="";
+ try{if(d)hj=new Date(d+"T12:00").toLocaleDateString("ar-SA-u-ca-islamic-umalqura",{day:"numeric",month:"numeric",year:"numeric"})+" هـ"}catch(e){}
+ row(160,70,[["اليوم",d?days[new Date(d+"T12:00").getDay()]:"",1],["الموافق",d?d+" م"+(hj?" — "+hj:""):"",2]],760);
+ row(230,90,[["جهة البلاغ",v("src"),2],["وقت البلاغ",v("tCall"),1.2],["وقت الوصول للحالة",v("tArr"),1.2]]);
+ title(340,"موقع البلاغ");
+ row(380,90,[["موقع البلاغ",v("loc"),2],["وقت الوصول للعيادة",v("tClinic"),1]]);
+ title(490,"بيانات الحالة");
+ row(530,90,[["الاسم",v("pname"),3],["الجنس",v("psex"),1],["الجنسية",v("pnat"),1.5]]);
+ row(620,90,[["رقم الهوية / جواز السفر",v("pno"),2],["تاريخ الميلاد",v("pdob"),1.5],["تاريخ الانتهاء",v("pexp"),1.5]]);
+ box(W-M,730,480,110,"حالة البلاغ",[["طارئة","طارئة"],["غير طارئة","غير طارئة"],["لا توجد حالة","لا توجد حالة"]],rv("urg"));
+ box(W-M-500,730,IW-500,110,"الإجراء المتخذ بموقع البلاغ",[["CPR","CPR"],["نقل للعيادة","نقل للعيادة"],["رفض التدخل الطبي","رفض التدخل"],["متوفى","متوفى"]],rv("act"));
+ title(860,"الإجراء المتخذ في العيادة");
+ row(900,90,[["درجة الحرارة",v("temp"),1],["النبض",v("pulse"),1],["ضغط الدم",v("bp"),1],["نسبة الأكسجين %",v("spo2"),1],["سكر الدم",v("glu"),1]]);
+ row(990,90,[["تمت المعالجة وتحسن",v("imp"),1.3],["تم التحويل لمستشفى",v("hosp"),2],["وقت التحويل",v("tRef"),1],["توفي بالعيادة",v("died")||"لا",1]]);
+ title(1100,"الوصف");x.strokeRect(M,1140,IW,280);x.fillStyle="#0a1f8f";x.font="30px "+F;wrap(v("desc"),W-M-16,1186,IW-32,50);
+ row(1440,90,[["الطبيب المسؤول",v("dr"),1],["الممرض",v("nr"),1]]);
+ const y=1550;
+ if(im){title(y,"صورة الجواز");x.strokeStyle="#222";x.lineWidth=2;x.strokeRect(M,y+40,IW,ph+20);x.drawImage(im,M+10,y+50,pw,ph)}
+ outBlob=await new Promise(r=>cv.toBlob(r,"image/jpeg",.92));
+ $("im").src=URL.createObjectURL(outBlob);$("im").hidden=false;$("hint").hidden=false;$("acts").hidden=false;$("im").scrollIntoView({behavior:"smooth"})};
+$("wa").onclick=async()=>{const f=new File([outBlob],"case-report.jpg",{type:"image/jpeg"});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e&&e.name==="AbortError")return}}
+ alert("المشاركة المباشرة غير متاحة هنا. اضغط مطولًا على الصورة ثم اختر مشاركة أو حفظ في الصور.")};
+$("cl").onclick=()=>{if(confirm("مسح كل البيانات؟")){document.querySelectorAll("input,textarea,select").forEach(e=>{if(e.type==="radio")e.checked=false;else if(e.tagName==="INPUT")e.value=e.defaultValue;else e.value=""});$("date").value=today();fillDesc();photo=null;outBlob=null;$("st").textContent="";$("im").hidden=true;$("hint").hidden=true;$("acts").hidden=true;scrollTo(0,0)}};
+</script></body></html>
