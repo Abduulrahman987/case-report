@@ -33,8 +33,8 @@ button.s{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 <div class="f"><label>جهة البلاغ</label><input id="src" value="العمليات"></div>
 <div class="f"><label>موقع البلاغ</label><input id="loc" value="العيادة"></div>
 </div></fieldset>
-<fieldset><legend>الجواز</legend><div class="g">
-<div class="f"><label>صورة الجواز (تُقرأ البيانات تلقائيًا)</label><input id="ph" type="file" accept="image/*"><div class="note" id="st"></div><details id="dbg" hidden><summary class="note">نص القراءة الخام (للتشخيص)</summary><pre id="dbgp" dir="ltr" style="white-space:pre-wrap;font-size:11px"></pre></details></div>
+<fieldset><legend>الجواز / التأشيرة / الهوية / الإقامة</legend><div class="g">
+<div class="f"><label>صورة الوثيقة: جواز أو تأشيرة أو هوية أو إقامة (تُقرأ البيانات تلقائيًا)</label><input id="ph" type="file" accept="image/*"><div class="note" id="st"></div><details id="dbg" hidden><summary class="note">نص القراءة الخام (للتشخيص)</summary><pre id="dbgp" dir="ltr" style="white-space:pre-wrap;font-size:11px"></pre></details></div>
 <div class="f"><label>الاسم</label><input id="pname"></div>
 <div><label>رقم الجواز</label><input id="pno" dir="ltr"></div>
 <div><label>الجنسية</label><input id="pnat"></div>
@@ -82,9 +82,24 @@ function parseMrz(txt){
  for(let i=0;i<L.length-1;i++){
   const l1=L[i],l2=L[i+1],m=l2.match(RX);
   if(!m||!(l1[0]==="P"||l1.includes("<<")))continue;
-  const pr=l1.slice(5).split(/<<+/),sur=pr[0].replace(/</g," ").trim(),giv=(pr[1]||"").replace(/</g," ").trim(),nc=l2.slice(Math.max(0,m.index-3),m.index).replace(/0/g,"O");
+  const nc=l2.slice(Math.max(0,m.index-3),m.index).replace(/0/g,"O"),ix=l1.indexOf(nc);
+  let rest=l1.slice(nc.length===3&&ix>=0&&ix<8?ix+3:5).replace(/([A-Z])\1{2,}/g,q=>"<".repeat(q.length)).replace(/[KLCSEI<]{4,}$/,"<");
+  const cl=a=>a.split(/[<\s]+/).map(t=>t.replace(/[KLCSEI]{3,}$/,"")).filter(t=>t&&!/^[KLCS]{1,4}$/.test(t)).join(" "),pr=rest.split(/<<+/).filter(x=>x.replace(/</g,""));
+  let sur,giv;if(pr.length>=2){sur=cl(pr[0]);giv=cl(pr[1])}else{const t=cl(pr[0]||"").split(" ");sur=t.shift()||"";giv=t.join(" ")}
   return{name:(giv+" "+sur).trim(),no:l2.slice(0,Math.max(0,m.index-4)).replace(/</g,""),nat:NAT[nc]||nc,dob:ymd(m[1],false),exp:ymd(m[3],true),sex:m[2]==="M"?"ذكر":m[2]==="F"?"أنثى":""}}
  return null}
+function rotC(i,r){const s=Math.min(2,2600/Math.max(i.width,i.height)),w=i.width*s|0,h=i.height*s|0,c=document.createElement("canvas"),x=c.getContext("2d");
+ if(r%180){c.width=h;c.height=w}else{c.width=w;c.height=h}
+ x.translate(c.width/2,c.height/2);x.rotate(r*Math.PI/180);x.drawImage(i,-w/2,-h/2,w,h);return prep(c)}
+function parseDoc(t){
+ const T=t.toUpperCase(),o={};let m=T.match(/(?:^|[^0-9])([12][0-9]{9})(?![0-9])/);if(m)o.no=m[1];
+ const dt=k=>{const q=T.match(new RegExp(k+"\\D{0,3}(\\d{2})[\\/\\-.](\\d{2})[\\/\\-.](\\d{4})"));return q?q[3]+"-"+q[2]+"-"+q[1]:""};
+ if(dt("DOB"))o.dob=dt("DOB");if(dt("DOE"))o.exp=dt("DOE");
+ const L=t.split("\n").map(x=>x.trim()),nl=L.find(x=>/^[A-Za-z]{2,}(\s[A-Za-z]+)*\s*,\s*[A-Za-z ]{3,}$/.test(x));
+ if(nl){const p=nl.split(",");o.name=(p[1].trim()+" "+p[0].trim()).toUpperCase()}
+ else{const u=L.find(x=>/^[A-Z]{2,}(\s[A-Z]{2,}){1,4}$/.test(x)&&!/KINGDOM|MINISTRY|INTERIOR|RESIDENT|IDENTITY|SAUDI|ARABIA|NATIONAL|VISA|PASSPORT/.test(x));if(u)o.name=u}
+ if(o.no&&o.no[0]==="1")o.nat="السعودية";
+ return(o.no||o.name)?o:null}
 function prep(c){const x=c.getContext("2d"),d=x.getImageData(0,0,c.width,c.height),p=d.data;let mn=255,mx=0;
  for(let k=0;k<p.length;k+=4){const g=.299*p[k]+.587*p[k+1]+.114*p[k+2];p[k]=g;if(g<mn)mn=g;if(g>mx)mx=g}
  const sc=255/Math.max(1,mx-mn);for(let k=0;k<p.length;k+=4){const g=Math.max(0,Math.min(255,(p[k]-mn)*sc));p[k]=p[k+1]=p[k+2]=g}
@@ -99,10 +114,13 @@ $("ph").onchange=async e=>{photo=e.target.files[0]||null;if(!photo)return;$("dbg
    const sy=i.height*a|0,sh=i.height-sy,s=Math.min(3,3000/i.width),c=document.createElement("canvas");
    c.width=i.width*s|0;c.height=sh*s|0;c.getContext("2d").drawImage(i,0,sy,i.width,sh,0,0,c.width,c.height);prep(c);
    const t=(await w.recognize(c)).data.text;raw.push(t);d=parseMrz(t);if(d)break}
+  if(!d){await w.setParameters({tessedit_char_whitelist:"",tessedit_pageseg_mode:"3"});
+   for(const r of[0,90,270]){$("st").textContent="جاري قراءة الوثيقة (هوية/إقامة)… دوران "+r+"°";
+    const t=(await w.recognize(rotC(i,r))).data.text;raw.push(t);d=parseDoc(t);if(d)break}}
   await w.terminate();
   if(!d){$("dbgp").textContent=raw.join("\n-----\n");$("dbg").hidden=false;$("st").textContent="لم أجد سطري MRZ. صوّر صفحة بيانات الجواز كاملة ومستقيمة وبإضاءة جيدة وبدون انعكاس، أو عبّئ يدويًا.";return}
   for(const k of["name","no","nat","dob","exp"])if(d[k])$("p"+k).value=d[k];
-  if(d.sex)$("psex").value=d.sex;$("st").textContent="تمت القراءة. راجع كل بيانات الجواز بدقة قبل الإرسال."}
+  if(d.sex)$("psex").value=d.sex;$("st").textContent="تمت القراءة. قد تكون بعض الخانات ناقصة أو خاطئة، فراجعها كلها قبل الإرسال."}
  catch(err){$("st").textContent="تعذّرت القراءة، عبّئ البيانات يدويًا."}};
 const T=s=>"تم مباشرة حالة البلاغ ووجدنا الحالة تعاني من "+(s||"........")+"، وتم عمل الإجراءات الطبية اللازمة وغادرت والحالة مستقرة.";
 function fillDesc(){$("desc").value=T(v("sym"))}
@@ -143,7 +161,7 @@ $("mk").onclick=async()=>{
  title(1100,"الوصف");x.strokeRect(M,1140,IW,280);x.fillStyle="#0a1f8f";x.font="30px "+F;wrap(v("desc"),W-M-16,1186,IW-32,50);
  row(1440,90,[["الطبيب المسؤول",v("dr"),1],["الممرض",v("nr"),1]]);
  const y=1550;
- if(im){title(y,"صورة الجواز");x.strokeStyle="#222";x.lineWidth=2;x.strokeRect(M,y+40,IW,ph+20);x.drawImage(im,M+10,y+50,pw,ph)}
+ if(im){title(y,"صورة الوثيقة");x.strokeStyle="#222";x.lineWidth=2;x.strokeRect(M,y+40,IW,ph+20);x.drawImage(im,M+10,y+50,pw,ph)}
  outBlob=await new Promise(r=>cv.toBlob(r,"image/jpeg",.92));
  $("im").src=URL.createObjectURL(outBlob);$("im").hidden=false;$("hint").hidden=false;$("acts").hidden=false;$("im").scrollIntoView({behavior:"smooth"})};
 $("wa").onclick=async()=>{const f=new File([outBlob],"case-report.jpg",{type:"image/jpeg"});
